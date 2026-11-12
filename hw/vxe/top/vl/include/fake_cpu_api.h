@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2025 The VxEngine Project. All rights reserved.
+ * Copyright (c) 2020-2026 The VxEngine Project. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -76,6 +76,12 @@ struct fake_cpu_api {
 	void (*wait_intr)(void *cpuid);
 
 	/**
+	 * Read timestamp counter
+	 * @param cpuid CPU interface to use
+	 */
+	uint64_t (*rdtsc64)(void *cpuid);
+
+	/**
 	 * MMIO 32-bit register read
 	 * @param cpuid CPU interface to use
 	 * @param addr I/O address
@@ -115,6 +121,9 @@ struct fake_cpu_api {
 
 #define wait_intr()	\
 	FAKE_CPU_API->wait_intr(FAKE_CPU_API->cpuid)
+
+#define rdtsc64()	\
+	FAKE_CPU_API->rdtsc64(FAKE_CPU_API->cpuid)
 
 #define mmio_rreg32(addr)	\
 	FAKE_CPU_API->mmio_rreg32(FAKE_CPU_API->cpuid, (addr))

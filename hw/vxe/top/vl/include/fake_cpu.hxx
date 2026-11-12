@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2025 The VxEngine Project. All rights reserved.
+ * Copyright (c) 2020-2026 The VxEngine Project. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -58,9 +58,11 @@ SC_MODULE(fake_cpu) {
 
 	struct fake_cpu_dmi get_dmi() const;
 	int get_retval() const;
+	uint64_t get_tsc() const;
 
 private:
 	void cpu_thread();
+	void tsc_method();
 
 private:
 	bool m_allow_stop;		// If =true simulation will end when program returns
@@ -68,4 +70,5 @@ private:
 	struct fake_cpu_dmi dmi;	// Direct memory interface info
 	struct fake_cpu_api cpu_api;	// CPU/App interface
 	int retval;			// Program return value
+	uint64_t m_tsc;			// Timestamp counter
 };

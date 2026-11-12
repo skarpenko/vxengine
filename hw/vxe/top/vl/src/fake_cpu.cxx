@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2025 The VxEngine Project. All rights reserved.
+ * Copyright (c) 2020-2026 The VxEngine Project. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -55,6 +55,12 @@ namespace {
 		fake_cpu *cpu = reinterpret_cast<fake_cpu*>(cpuid);
 		while(!cpu->i_intr.read())
 			wait(cpu->clk.posedge_event());
+	}
+
+	uint64_t rdtsc64(void *cpuid)
+	{
+		fake_cpu *cpu = reinterpret_cast<fake_cpu*>(cpuid);
+		return cpu->get_tsc();
 	}
 
 	uint32_t cpu_mmio_rreg32(void *cpuid, uint64_t addr)
@@ -127,8 +133,12 @@ fake_cpu::fake_cpu(::sc_core::sc_module_name name, bool allow_stop)
 	, m_r_fifo_in("m_r_fifo_in")
 	, m_allow_stop(allow_stop)
 	, retval(0)
+	, m_tsc(0)
 {
 	SC_THREAD(cpu_thread);
+		sensitive << clk.pos();
+
+	SC_METHOD(tsc_method);
 		sensitive << clk.pos();
 
 	// Set CPU/SW interface
@@ -136,6 +146,7 @@ fake_cpu::fake_cpu(::sc_core::sc_module_name name, bool allow_stop)
 	cpu_api.wait = cpu_wait;
 	cpu_api.wait_cycles = cpu_wait_cycles;
 	cpu_api.wait_intr = cpu_wait_intr;
+	cpu_api.rdtsc64 = rdtsc64;
 	cpu_api.mmio_rreg32 = cpu_mmio_rreg32;
 	cpu_api.mmio_wreg32 = cpu_mmio_wreg32;
 	cpu_api.get_dmi = cpu_get_dmi;
@@ -161,6 +172,11 @@ struct fake_cpu_dmi fake_cpu::get_dmi() const
 int fake_cpu::get_retval() const
 {
 	return retval;
+}
+
+uint64_t fake_cpu::get_tsc() const
+{
+	return m_tsc;
 }
 
 void fake_cpu::cpu_thread()
@@ -198,4 +214,9 @@ void fake_cpu::cpu_thread()
 		// Stop simulation
 		sc_stop();
 	}
+}
+
+void fake_cpu::tsc_method()
+{
+	++m_tsc;
 }
