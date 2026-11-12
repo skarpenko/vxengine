@@ -119,6 +119,7 @@ extern "C" int fake_cpu_entry(struct fake_cpu_api *cpu_api)
 
 	// Run tests
 	bool status = false;
+	uint64_t start_ts, end_ts;
 	std::cout << std::endl << "Running tests..." << std::endl;
 	for(size_t t = MIN_TEST_LEN; t < MAX_TEST_LEN; t += STEP_TEST_LEN) {
 		std::stringstream hint;
@@ -126,11 +127,25 @@ extern "C" int fake_cpu_entry(struct fake_cpu_api *cpu_api)
 			<< t << " ]";
 
 		patch_veclen(prog_space.vaddr, 0x2000, t);
+
+		start_ts = rdtsc64();
 		run_program(pgm_prod);
+		end_ts = rdtsc64();
 
 		// Verify results
 		std::cout << "Verifying results..." << std::endl;
 		status |= verify_results(hint.str(), rd_ptr, static_cast<float>(t));
+
+		// Performance result
+		uint64_t total_clocks = end_ts - start_ts;
+		// (2 ops per MAC) x (16 threads) x (vectors length)
+		double total_fops = 2.0 * 16.0 * static_cast<double>(t);
+		double fops_per_clock =  total_fops / static_cast<double>(total_clocks);
+		std::cout << "Perf:"
+			<< std::dec << " clocks = " << total_clocks
+			<< ", total_fops = " << total_fops
+			<< ", fops_per_clock = " << fops_per_clock
+			<< std::endl;
 	}
 
 	std::cout << std::endl << "All done." << std::endl;
