@@ -31,3 +31,13 @@
 *.orig
 *~
 \#*#
+
+#
+# CLion build directories
+#
+cmake-build-*/
+
+#
+# Verilator output directories
+#
+obj_dir/
